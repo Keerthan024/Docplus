@@ -1,41 +1,23 @@
-import { createContext } from "react";
-
-export const AppContext = createContext()
-
-const AppContextProvider = (props) => {
-
-    const currency = import.meta.env.VITE_CURRENCY
-    const backendUrl = import.meta.env.VITE_BACKEND_URL
-
-    const months = [" ","Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-
-    // Function to format the date eg. ( 20_01_2000 => 20 Jan 2000 )
-    const slotDateFormat = (slotDate) => {
-        const dateArray = slotDate.split('_')
-        return dateArray[0] + " " + months[Number(dateArray[1])] + " " + dateArray[2]
-    }
-
-    // Function to calculate the age eg. ( 20_01_2000 => 24 )
-    const calculateAge = (dob) => {
-        const today = new Date()
-        const birthDate = new Date(dob)
-        let age = today.getFullYear() - birthDate.getFullYear()
-        return age
-    }
-
-    const value = {
-        backendUrl,
-        currency,
-        slotDateFormat,
-        calculateAge,
-    }
-
-    return (
-        <AppContext.Provider value={value}>
-            {props.children}
-        </AppContext.Provider>
-    )
-
+import { AppContext, backendUrl } from './store'
+const currency = import.meta.env.VITE_CURRENCY || '₹'
+function slotDateFormat(raw) {
+  const [day, month, year] = raw.split('_')
+  return new Date(year, month - 1, day).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
 }
-
-export default AppContextProvider
+function calculateAge(dob) {
+  if (!dob || !/^\d{4}-\d\d-\d\d$/.test(dob)) return '—'
+  const today = new Date().toLocaleDateString('sv-SE')
+  if (dob > today) return '—'
+  return Number(today.slice(0, 4)) - Number(dob.slice(0, 4)) - Number(today.slice(5) < dob.slice(5))
+}
+export default function AppContextProvider({ children }) {
+  return (
+    <AppContext.Provider value={{ backendUrl, currency, slotDateFormat, calculateAge }}>
+      {children}
+    </AppContext.Provider>
+  )
+}

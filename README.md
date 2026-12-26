@@ -1,116 +1,81 @@
-# 🚑 Doc+
+# DocPlus
 
-## 📝 Project Overview
+A doctor directory and appointment scheduler with a patient portal, a staff portal and an Express API. The two React apps use Vite. The API stores doctors, patients and appointments in MongoDB.
 
-**Doc+** is a modern, user-friendly platform that simplifies the process of booking and managing doctor appointments. It bridges the gap between patients and healthcare providers with a smooth interface for scheduling, real-time updates, and secure payments. Designed for accessibility and efficiency, Doc+ improves patient experience and streamlines doctor appointment management.
+| Portal | Features | Demo |
+| --- | --- | --- |
+| Patient | Search by name or specialty, compare fees, choose a time, manage visits and edit your profile | [Patient portal](https://docplus-user.vercel.app/) |
+| Doctor | Update availability, consultation fees and profile details, complete or cancel visits | [Staff portal](https://docplus-admin.vercel.app/) |
+| Admin | Add doctors, change availability and review or cancel appointments | [Staff portal](https://docplus-admin.vercel.app/) |
 
-## 🎯 Main Goal
+Demo deployments may run a previous version. Use fictional data only. The homepage portrait is an AI-generated illustration and does not represent a doctor in the directory.
 
-The primary goal of **Doc+** is to create a streamlined, secure, and efficient healthcare ecosystem. It enables patients to connect with doctors effortlessly while giving healthcare providers a robust platform to manage their schedules. Doc+ focuses on reducing waiting times, enhancing patient satisfaction, and ensuring smooth operations in the medical field.
+## Local setup
 
-## ✨ Key Features
+Use a current Node.js LTS release and MongoDB. Each folder has its own lockfile.
 
-- 🧭 **User-Friendly Interface** – Easy navigation for booking, rescheduling, and canceling appointments
-- 🔍 **Specialization Filters** – Find doctors based on area of expertise
-- 🕒 **Real-Time Availability** – Instantly confirm available appointment slots
-- 💳 **Secure Online Payments** – Integrated with Razorpay for secure transactions
-- 🔐 **Data Security** – Bcrypt used for password encryption
-- 🔔 **Notifications & Reminders** – Email/SMS alerts for appointment status and reminders
-- ☁️ **Scalable & Cloud-Enabled** – Cloudinary for media uploads and storage
-
-## 🌐 Live Demo
-
-Try out the live demo of Doc+:
-
-| Role       | Live Demo Link                                 | Credentials                                        |
-|------------|------------------------------------------------|---------------------------------------------------|
-| **Patient**| [Patient Portal](https://docplus-user.vercel.app/)   | 📧 `patient@docplus.com` <br> 🔑 `patient123`     |
-| **Doctor** | [Doctor Dashboard](https://docplus-admin.vercel.app/) | 📧 `vijay@gmail.com` <br> 🔑 `123456789`       |
-| **Admin**  | [Admin Panel](https://docplus-admin.vercel.app/) | 📧 `admin@gmail.com` <br> 🔑 `docplus123`      |
-
-> ⚠️ **Note**: This is a demo environment. Please avoid entering real personal information.
-
-## 🛠 Technology Stack
-
-| Layer        | Technology             |
-|--------------|------------------------|
-| **Frontend** | React.js               |
-| **Backend**  | Node.js (JavaScript)   |
-| **Database** | MongoDB                |
-| **Cloud**    | Cloudinary             |
-| **Auth**     | Bcrypt                 |
-| **Payments** | Razorpay               |
-
-## 🚀 Getting Started
-
-### ✅ Prerequisites
-
-- Node.js (v14 or above)
-- npm or yarn
-- MongoDB (local or MongoDB Atlas)
-- Cloudinary account
-- Razorpay account (for payment gateway)
-
-### ⚙️ Installation Steps
-
-1. **Clone the repository**
-```bash
-git clone https://github.com/yourusername/Docplus.git
+```sh
+git clone https://github.com/Keerthan024/Docplus.git
 cd Docplus
-3. Install the dependencies:
-
- ```bash
-   npm install
-   ```
-4. Set up environment variables:
-
-Create a `.env.local` file in the root directory and add the following configuration:
-
-```bash
-MONGODB_URI ='MongoDB URI here'
-CLOUDINARY_NAME = 'Cloudinary Name here'
-CLOUDINARY_API_KEY ='Cloudinary API key here'
-CLOUDINARY_SECRET_KEY =' Cloudinary Secret key here'
-ADMIN_EMAIL = 'admin@gmail.com'
-ADMIN_PASSWORD = 'docplus123'
-JWT_SECRET = "doctalk"
-RAZORPAY_KEY_ID = 'Razorpay Key Id here'
-RAZORPAY_KEY_SECRET = 'Razorpay Key Secret here'
-CURRENCY = "INR"
-VITE_BACKEND_URL=http://localhost: 4000
+npm ci --prefix backend
+npm ci --prefix frontend
+npm ci --prefix admin
 ```
 
-5. Run the application:
-   npm run dev
+Create `backend/.env` with local credentials. Use a new random secret for JWT signing. The API selects the database named `Doc+`.
 
-## Features and Usage
+```dotenv
+MONGODB_URI=mongodb://127.0.0.1:27017
+JWT_SECRET=
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
+PORT=4000
 
-### 1. **Patient Portal**
+# Required for photo uploads, including creating a doctor
+CLOUDINARY_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_SECRET_KEY=
 
-   - Register, filter for doctors, view profiles, and book appointments.
-   
-### 2. **Doctor Dashboard**
+# Optional online checkout
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+CURRENCY=INR
+```
 
-   - Manage availability, view appointments, and interact with patients.
-   
-### 3 **Admin Panel**
+Both Vite apps default to `http://localhost:4000` during development and same-origin API paths in production. For a separate API deployment, set `VITE_BACKEND_URL` to the API origin in each app before building. To enable checkout, set the public `VITE_RAZORPAY_KEY_ID` in the patient app to match the backend key. Keep secrets in the backend only.
 
-   - Monitor system activity, manage user accounts, and handle payments.
+Run these commands in three terminals from the repository root.
 
-## How It Works
+```sh
+npm start --prefix backend
+npm run dev --prefix frontend
+npm run dev --prefix admin -- --port 5174
+```
 
-1. **User Registration**: Patients and doctors register with secure authentication via Bcrypt.
+Open the [staff portal](http://localhost:5174) and sign in as an admin to add a doctor with a photo up to 5 MB. Register a fictional patient in the [patient portal](http://localhost:5173). An empty database has no doctors. Configure the support addresses in the contact page for your own installation. The contact form opens a draft in the visitor’s mail app.
 
-2. **Filtered & Book**: Patients Book the doctors using filters and book available slots.
+## Appointment rules
 
-3. **Payment Processing**: Payments are handled securely using Razorpay.
+- Slots are in India Standard Time. The API offers seven calendar days, with half-hour start times from 10 am to 8:30 pm and at least one hour of notice.
+- Clinic, phone and video appointments use the consultation fee set by the doctor. Arrange remote calls separately. DocPlus records the appointment type and does not create meeting links.
+- A partial unique index prevents concurrent reservations for the same doctor and time. Cancelling the appointment releases the reservation. Older appointments with 12-hour labels remain visible and block the corresponding slot.
+- Payment confirmation uses Razorpay. Cancelling an appointment does not initiate a refund.
 
-4. **Cloud Media Management**: User profile images and documents are uploaded and stored in Cloudinary.
+## Verification
 
-5. **Data Storage**: All reviews and university data are securely stored in MongoDB.
+```sh
+npm test --prefix frontend
+npm test --prefix backend
+npm run lint --prefix frontend
+npm run lint --prefix admin
+npm run build --prefix frontend
+npm run build --prefix admin
+```
 
-## Security Measures
-- **Encryption**: User passwords are encrypted using Bcrypt for robust security.
-- **Data Privacy**: User data and interactions are encrypted and protected.
-- **Secure Payments**: Razorpay ensures compliance with industry-standard payment protocols.
-- **Cloud Security**: Cloudinary handles media storage with secure access and delivery.
+For the booking integration test, run a disposable local MongoDB instance and set `TEST_MONGO_PORT` to its port before running the backend tests. The test uses a randomly named test database on loopback and removes only that database. Without a port, the integration test is skipped.
+
+## Upgrade notes
+
+Deploy the API and both portals together. Existing sessions require a new sign-in because tokens now carry the account role and expire. Ensure MongoDB permits index creation. Availability comes from appointment documents, so legacy doctor slot caches no longer block cancelled visits. Check any external integrations that directly read those caches.
+
+Before publishing a fork, replace the support contacts and chat configuration, rotate any previously shared demo credentials, and verify uploads and checkout with test accounts.
