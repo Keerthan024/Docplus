@@ -1,51 +1,41 @@
-import React, { useContext, useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { AdminContext } from "../../context/AdminContext";
-import {
-  FiUser,
-  FiCheckCircle,
-  FiXCircle,
-  FiLoader,
-  FiSearch,
-} from "react-icons/fi";
+import React, { useContext, useEffect, useState } from 'react'
+import { motion as Motion, AnimatePresence } from 'framer-motion'
+import { AdminContext } from '../../context/store'
+import { FiUser, FiCheckCircle, FiXCircle, FiLoader, FiSearch } from 'react-icons/fi'
 
 const DoctorList = () => {
-  const { doctors, changeAvailability, aToken, getAllDoctors } =
-    useContext(AdminContext);
-  const [isLoading, setIsLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filterSpeciality, setFilterSpeciality] = useState("all");
-  const [togglingId, setTogglingId] = useState(null);
+  const { error, doctors, changeAvailability, aToken, getAllDoctors } = useContext(AdminContext)
+  const [isLoading, setIsLoading] = useState(true)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [filterSpeciality, setFilterSpeciality] = useState('all')
+  const [togglingId, setTogglingId] = useState(null)
 
   useEffect(() => {
     if (aToken) {
-      setIsLoading(true);
-      getAllDoctors().finally(() => setIsLoading(false));
+      setIsLoading(true)
+      getAllDoctors().finally(() => setIsLoading(false))
     }
-  }, [aToken]);
+  }, [aToken, getAllDoctors])
 
   const handleToggleAvailability = async (id) => {
-    setTogglingId(id);
+    setTogglingId(id)
     try {
-      await changeAvailability(id);
+      await changeAvailability(id)
     } finally {
-      setTogglingId(null);
+      setTogglingId(null)
     }
-  };
+  }
 
-  const specialities = [
-    "all",
-    ...new Set(doctors.map((doctor) => doctor.speciality)),
-  ];
+  if (error) return <button onClick={getAllDoctors}>Could not load doctors. Retry</button>
+  const specialities = ['all', ...new Set(doctors.map((doctor) => doctor.speciality))]
 
   const filteredDoctors = doctors.filter((doctor) => {
     const matchesSearch =
       doctor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      doctor.speciality.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesSpeciality =
-      filterSpeciality === "all" || doctor.speciality === filterSpeciality;
-    return matchesSearch && matchesSpeciality;
-  });
+      doctor.speciality.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesSpeciality = filterSpeciality === 'all' || doctor.speciality === filterSpeciality
+    return matchesSearch && matchesSpeciality
+  })
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -56,7 +46,7 @@ const DoctorList = () => {
         delayChildren: 0.2,
       },
     },
-  };
+  }
 
   const itemVariants = {
     hidden: { y: 20, opacity: 0 },
@@ -64,7 +54,7 @@ const DoctorList = () => {
       y: 0,
       opacity: 1,
       transition: {
-        type: "spring",
+        type: 'spring',
         stiffness: 100,
         damping: 10,
       },
@@ -73,16 +63,16 @@ const DoctorList = () => {
       y: -5,
       transition: { duration: 0.2 },
     },
-  };
+  }
 
   return (
-    <motion.div
+    <Motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
       className="p-6 max-w-7xl mx-auto"
     >
-      <motion.div
+      <Motion.div
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4"
@@ -110,48 +100,44 @@ const DoctorList = () => {
           >
             {specialities.map((speciality) => (
               <option key={speciality} value={speciality}>
-                {speciality === "all" ? "All Specialities" : speciality}
+                {speciality === 'all' ? 'All Specialities' : speciality}
               </option>
             ))}
           </select>
         </div>
-      </motion.div>
+      </Motion.div>
 
       {isLoading ? (
         <div className="flex justify-center items-center h-64">
           <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
         </div>
       ) : filteredDoctors.length === 0 ? (
-        <motion.div
+        <Motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-8 text-center border border-gray-100 dark:border-gray-700"
         >
-          <h3 className="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">
-            No doctors found
-          </h3>
+          <h3 className="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">No doctors found</h3>
           <p className="text-gray-500 dark:text-gray-400">
-            {searchTerm
-              ? "Try a different search term"
-              : "No doctors available"}
+            {searchTerm ? 'Try a different search term' : 'No doctors available'}
           </p>
-        </motion.div>
+        </Motion.div>
       ) : (
-        <motion.div
+        <Motion.div
           variants={containerVariants}
           initial="hidden"
           animate="visible"
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
         >
-          {filteredDoctors.map((doctor, index) => (
-            <motion.div
+          {filteredDoctors.map((doctor) => (
+            <Motion.div
               key={doctor._id}
               variants={itemVariants}
               whileHover="hover"
               className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden transition-all"
             >
               <div className="relative h-48 w-full overflow-hidden">
-                <motion.img
+                <Motion.img
                   src={doctor.image}
                   alt={doctor.name}
                   className="w-full h-full object-cover"
@@ -162,8 +148,8 @@ const DoctorList = () => {
                 <div
                   className={`absolute top-3 right-3 px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${
                     doctor.available
-                      ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-                      : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
+                      ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                      : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
                   }`}
                 >
                   {doctor.available ? (
@@ -171,7 +157,7 @@ const DoctorList = () => {
                   ) : (
                     <FiXCircle className="text-xs" />
                   )}
-                  {doctor.available ? "Available" : "Unavailable"}
+                  {doctor.available ? 'Available' : 'Unavailable'}
                 </div>
               </div>
 
@@ -179,9 +165,7 @@ const DoctorList = () => {
                 <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-1">
                   {doctor.name}
                 </h3>
-                <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">
-                  {doctor.speciality}
-                </p>
+                <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">{doctor.speciality}</p>
 
                 <div className="flex items-center justify-between">
                   <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -204,20 +188,20 @@ const DoctorList = () => {
                       {togglingId === doctor._id ? (
                         <FiLoader className="animate-spin" />
                       ) : doctor.available ? (
-                        "Available"
+                        'Available'
                       ) : (
-                        "Unavailable"
+                        'Unavailable'
                       )}
                     </span>
                   </label>
                 </div>
               </div>
-            </motion.div>
+            </Motion.div>
           ))}
-        </motion.div>
+        </Motion.div>
       )}
-    </motion.div>
-  );
-};
+    </Motion.div>
+  )
+}
 
-export default DoctorList;
+export default DoctorList

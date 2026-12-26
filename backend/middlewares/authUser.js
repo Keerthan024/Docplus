@@ -1,25 +1,12 @@
 import jwt from 'jsonwebtoken'
 
-// user authentication middleware
-const authUser = async (req, res, next) => {
-
-    const { token } = req.headers
-
-    if (!token) {
-
-        return res.json({ success: false, message: 'Not Authorized Login Again' })
-    }
-    try {
-
-        const token_decode = jwt.verify(token, process.env.JWT_SECRET)
-        req.body.userId = token_decode.id
-        next()
-
-    } catch (error) {
-        
-        console.log(error)
-        res.json({ success: false, message: error.message })
-    }
+export default function authUser(req, res, next) {
+  try {
+    const session = jwt.verify(req.headers.token, process.env.JWT_SECRET)
+    if (session.role !== 'patient') throw Error()
+    req.userId = session.id
+  } catch {
+    return res.json({ success: false, expired: true, message: 'Please sign in again.' })
+  }
+  next()
 }
-
-export default authUser;

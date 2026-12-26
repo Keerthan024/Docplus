@@ -1,12 +1,134 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-::-webkit-scrollbar{
-    @apply hidden
+body {
+  font-family: 'DM Sans Variable', sans-serif;
+  background: #f4f7fd;
+  color: #102346;
 }
-
-*{
-    font-family: Outfit;
+h1,
+h2,
+h3 {
+  letter-spacing: -0.035em;
+}
+:focus-visible {
+  outline: 3px solid #205bef;
+  outline-offset: 3px;
+}
+.staff {
+  max-width: 1500px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 225px minmax(0, 1fr);
+  gap: 16px;
+  padding: 24px;
+}
+.staff main > div {
+  width: 100%;
+}
+.staff nav {
+  padding: 12px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  align-self: start;
+  display: grid;
+  gap: 6px;
+}
+.staff nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #52637d;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 11px;
+}
+.staff nav a:hover,
+.staff .active {
+  color: #205bef;
+  background: #eaf1ff;
+}
+.staff nav svg {
+  width: 19px;
+  height: 19px;
+}
+.record {
+  display: grid;
+  grid-template-columns: 1.4fr 1.45fr 1fr 1fr;
+  gap: 18px;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid #e2e8f0;
+  overflow-wrap: anywhere;
+}
+.record p {
+  font-size: 14px;
+  color: #52637d;
+  margin-top: 3px;
+}
+.record img {
+  width: 42px;
+  height: 42px;
+  background: #eff6ff;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.record button {
+  font-size: 14px;
+  font-weight: 650;
+  padding: 8px;
+}
+.record button:hover {
+  text-decoration: underline;
+}
+.record button:disabled {
+  opacity: 0.5;
+}
+@media (max-width: 1020px) {
+  .staff {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .staff nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    padding: 8px;
+  }
+  .staff nav a {
+    padding: 9px;
+    font-size: 14px;
+  }
+  .staff main > div {
+    padding: 10px 0;
+  }
+}
+@media (max-width: 790px) {
+  .record {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 14px;
+    gap: 12px;
+  }
+  .staff nav a {
+    gap: 4px;
+    flex-direction: column;
+    padding: 6px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 540px) {
+  .record {
+    grid-template-columns: 1fr;
+  }
+  .staff nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .staff nav a {
+    flex-direction: row;
+    gap: 6px;
+  }
 }

@@ -1,119 +1,111 @@
-import React, { useContext, useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { AppContext } from "../../context/AppContext";
-import { AdminContext } from "../../context/AdminContext";
-import { assets } from "../../assets/assets";
-import axios from "axios";
-import { toast } from "react-toastify";
-import {
-  FiUser,
-  FiMail,
-  FiLock,
-  FiBriefcase,
-  FiDollarSign,
-  FiBook,
-  FiMapPin,
-  FiEdit2,
-  FiPlus,
-} from "react-icons/fi";
+import { useEffect, useContext, useState, useRef } from 'react'
+import { motion as Motion, AnimatePresence } from 'framer-motion'
+import { AppContext } from '../../context/store'
+import { AdminContext } from '../../context/store'
+import axios from 'axios'
+import { toast } from 'react-toastify'
+import { FiUser, FiMail, FiLock, FiBriefcase, FiBook, FiMapPin, FiEdit2, FiPlus } from 'react-icons/fi'
 
 const AddDoctor = () => {
-  const [docImg, setDocImg] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [experience, setExperience] = useState("1 Year");
-  const [fees, setFees] = useState("");
-  const [about, setAbout] = useState("");
-  const [speciality, setSpeciality] = useState("General physician");
-  const [degree, setDegree] = useState("MBBS");
-  const [address1, setAddress1] = useState("");
-  const [address2, setAddress2] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const fileInputRef = useRef(null);
+  const [docImg, setDocImg] = useState(false)
+  const [preview, setPreview] = useState('')
+  useEffect(() => {
+    if (!docImg) return
+    const url = URL.createObjectURL(docImg)
+    setPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [docImg])
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [experience, setExperience] = useState('1 Year')
+  const [fees, setFees] = useState('')
+  const [about, setAbout] = useState('')
+  const [speciality, setSpeciality] = useState('General physician')
+  const [degree, setDegree] = useState('MBBS')
+  const [address1, setAddress1] = useState('')
+  const [address2, setAddress2] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const fileInputRef = useRef(null)
 
-  const { backendUrl } = useContext(AppContext);
-  const { aToken } = useContext(AdminContext);
+  const { backendUrl } = useContext(AppContext)
+  const { aToken } = useContext(AdminContext)
 
   const experienceOptions = [
-    "1 Year",
-    "2 Years",
-    "3 Years",
-    "4 Years",
-    "5 Years",
-    "6 Years",
-    "8 Years",
-    "9 Years",
-    "10 Years",
-  ];
+    '1 Year',
+    '2 Years',
+    '3 Years',
+    '4 Years',
+    '5 Years',
+    '6 Years',
+    '7 Years',
+    '8 Years',
+    '9 Years',
+    '10 Years',
+  ]
   const specialityOptions = [
-    "General physician",
-    "Gynecologist",
-    "Dermatologist",
-    "Pediatricians",
-    "Neurologist",
-    "Gastroenterologist",
-  ];
+    'General physician',
+    'Gynecologist',
+    'Dermatologist',
+    'Pediatricians',
+    'Neurologist',
+    'Gastroenterologist',
+  ]
 
   const onSubmitHandler = async (event) => {
-    event.preventDefault();
-    setIsSubmitting(true);
+    event.preventDefault()
+    setIsSubmitting(true)
 
     try {
       if (!docImg) {
-        toast.error("Please upload a doctor image");
-        return;
+        toast.error('Please upload a doctor image')
+        return
       }
 
-      const formData = new FormData();
-      formData.append("image", docImg);
-      formData.append("name", name);
-      formData.append("email", email);
-      formData.append("password", password);
-      formData.append("experience", experience);
-      formData.append("fees", Number(fees));
-      formData.append("about", about);
-      formData.append("speciality", speciality);
-      formData.append("degree", degree);
-      formData.append(
-        "address",
-        JSON.stringify({ line1: address1, line2: address2 })
-      );
+      const formData = new FormData()
+      formData.append('image', docImg)
+      formData.append('name', name)
+      formData.append('email', email)
+      formData.append('password', password)
+      formData.append('experience', experience)
+      formData.append('fees', Number(fees))
+      formData.append('about', about)
+      formData.append('speciality', speciality)
+      formData.append('degree', degree)
+      formData.append('address', JSON.stringify({ line1: address1, line2: address2 }))
 
-      const { data } = await axios.post(
-        backendUrl + "/api/admin/add-doctor",
-        formData,
-        { headers: { aToken } }
-      );
+      const { data } = await axios.post(backendUrl + '/api/admin/add-doctor', formData, {
+        headers: { aToken },
+      })
 
       if (data.success) {
-        toast.success(data.message);
+        toast.success(data.message)
         // Reset form
-        setDocImg(false);
-        setName("");
-        setPassword("");
-        setEmail("");
-        setAddress1("");
-        setAddress2("");
-        setDegree("MBBS");
-        setAbout("");
-        setFees("");
-        setExperience("1 Year");
-        setSpeciality("General physician");
+        setDocImg(false)
+        setName('')
+        setPassword('')
+        setEmail('')
+        setAddress1('')
+        setAddress2('')
+        setDegree('MBBS')
+        setAbout('')
+        setFees('')
+        setExperience('1 Year')
+        setSpeciality('General physician')
       } else {
-        toast.error(data.message);
+        toast.error(data.message)
       }
     } catch (error) {
-      console.error(error);
-      toast.error(error.response?.data?.message || "Failed to add doctor");
+      console.error(error)
+      toast.error(error.response?.data?.message || 'Failed to add doctor')
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
 
   const handleImageClick = () => {
-    fileInputRef.current.click();
-  };
+    fileInputRef.current.click()
+  }
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -124,7 +116,7 @@ const AddDoctor = () => {
         delayChildren: 0.2,
       },
     },
-  };
+  }
 
   const itemVariants = {
     hidden: { y: 20, opacity: 0 },
@@ -132,29 +124,29 @@ const AddDoctor = () => {
       y: 0,
       opacity: 1,
       transition: {
-        type: "spring",
+        type: 'spring',
         stiffness: 100,
         damping: 10,
       },
     },
-  };
+  }
 
   return (
-    <motion.div
+    <Motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
       className="p-6 w-full max-w-7xl mx-auto"
     >
-      <motion.h1
+      <Motion.h1
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         className="text-2xl md:text-3xl font-bold text-gray-800 dark:text-white mb-6"
       >
         Add New Doctor
-      </motion.h1>
+      </Motion.h1>
 
-      <motion.form
+      <Motion.form
         variants={containerVariants}
         initial="hidden"
         animate="visible"
@@ -162,40 +154,43 @@ const AddDoctor = () => {
         className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 p-6 md:p-8"
       >
         {/* Image Upload */}
-        <motion.div
-          variants={itemVariants}
-          className="flex flex-col items-center mb-8"
-        >
-          <motion.div
+        <Motion.div variants={itemVariants} className="flex flex-col items-center mb-8">
+          <Motion.div
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
+            role="button"
+            tabIndex={0}
+            aria-label="Upload doctor photo"
+            onKeyDown={(e) => {
+              if (['Enter', ' '].includes(e.key)) {
+                e.preventDefault()
+                handleImageClick()
+              }
+            }}
             onClick={handleImageClick}
             className="relative w-32 h-32 rounded-full bg-gray-100 dark:bg-gray-700 border-2 border-dashed border-gray-300 dark:border-gray-600 flex items-center justify-center cursor-pointer overflow-hidden"
           >
             {docImg ? (
-              <img
-                src={URL.createObjectURL(docImg)}
-                alt="Doctor Preview"
-                className="w-full h-full object-cover"
-              />
+              <img src={preview} alt="Doctor Preview" className="w-full h-full object-cover" />
             ) : (
               <div className="text-center p-4">
                 <FiUser className="mx-auto text-3xl text-gray-400 dark:text-gray-500" />
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                  Upload Photo
-                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">Upload Photo</p>
               </div>
             )}
             <input
               ref={fileInputRef}
-              onChange={(e) => setDocImg(e.target.files[0])}
+              onChange={(e) => {
+                setDocImg(e.target.files[0])
+                e.target.value = ''
+              }}
               type="file"
               className="hidden"
               accept="image/*"
             />
-          </motion.div>
+          </Motion.div>
           {docImg && (
-            <motion.button
+            <Motion.button
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               type="button"
@@ -203,20 +198,24 @@ const AddDoctor = () => {
               className="mt-2 text-sm text-red-500 hover:text-red-700 dark:hover:text-red-400"
             >
               Remove Image
-            </motion.button>
+            </Motion.button>
           )}
-        </motion.div>
+        </Motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Left Column */}
           <div className="space-y-4">
             {/* Name */}
-            <motion.div variants={itemVariants}>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2">
+            <Motion.div variants={itemVariants}>
+              <label
+                htmlFor="doctor-name"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2"
+              >
                 <FiUser className="text-primary" />
                 Doctor Name
               </label>
               <input
+                id="doctor-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 type="text"
@@ -224,15 +223,19 @@ const AddDoctor = () => {
                 className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                 required
               />
-            </motion.div>
+            </Motion.div>
 
             {/* Email */}
-            <motion.div variants={itemVariants}>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2">
+            <Motion.div variants={itemVariants}>
+              <label
+                htmlFor="doctor-email"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2"
+              >
                 <FiMail className="text-primary" />
                 Email Address
               </label>
               <input
+                id="doctor-email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 type="email"
@@ -240,15 +243,20 @@ const AddDoctor = () => {
                 className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                 required
               />
-            </motion.div>
+            </Motion.div>
 
             {/* Password */}
-            <motion.div variants={itemVariants}>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2">
+            <Motion.div variants={itemVariants}>
+              <label
+                htmlFor="doctor-password"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2"
+              >
                 <FiLock className="text-primary" />
                 Password
               </label>
               <input
+                minLength={8}
+                id="doctor-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 type="password"
@@ -256,15 +264,19 @@ const AddDoctor = () => {
                 className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                 required
               />
-            </motion.div>
+            </Motion.div>
 
             {/* Experience */}
-            <motion.div variants={itemVariants}>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2">
+            <Motion.div variants={itemVariants}>
+              <label
+                htmlFor="doctor-experience"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2"
+              >
                 <FiBriefcase className="text-primary" />
                 Experience
               </label>
               <select
+                id="doctor-experience"
                 value={experience}
                 onChange={(e) => setExperience(e.target.value)}
                 className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all appearance-none"
@@ -275,12 +287,15 @@ const AddDoctor = () => {
                   </option>
                 ))}
               </select>
-            </motion.div>
+            </Motion.div>
 
             {/* Fees */}
-            <motion.div variants={itemVariants}>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2">
-                <FiDollarSign className="text-primary" />
+            <Motion.div variants={itemVariants}>
+              <label
+                htmlFor="doctor-fees"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2"
+              >
+                <span className="text-primary">₹</span>
                 Consultation Fees
               </label>
               <div className="relative">
@@ -288,6 +303,8 @@ const AddDoctor = () => {
                   ₹
                 </span>
                 <input
+                  min="1"
+                  id="doctor-fees"
                   value={fees}
                   onChange={(e) => setFees(e.target.value)}
                   type="number"
@@ -296,18 +313,22 @@ const AddDoctor = () => {
                   required
                 />
               </div>
-            </motion.div>
+            </Motion.div>
           </div>
 
           {/* Right Column */}
           <div className="space-y-4">
             {/* Speciality */}
-            <motion.div variants={itemVariants}>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2">
+            <Motion.div variants={itemVariants}>
+              <label
+                htmlFor="doctor-speciality"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2"
+              >
                 <FiUser className="text-primary" />
                 Speciality
               </label>
               <select
+                id="doctor-speciality"
                 value={speciality}
                 onChange={(e) => setSpeciality(e.target.value)}
                 className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all appearance-none"
@@ -318,15 +339,19 @@ const AddDoctor = () => {
                   </option>
                 ))}
               </select>
-            </motion.div>
+            </Motion.div>
 
             {/* Degree */}
-            <motion.div variants={itemVariants}>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2">
+            <Motion.div variants={itemVariants}>
+              <label
+                htmlFor="doctor-degree"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2"
+              >
                 <FiBook className="text-primary" />
                 Degree
               </label>
               <input
+                id="doctor-degree"
                 value={degree}
                 onChange={(e) => setDegree(e.target.value)}
                 type="text"
@@ -334,15 +359,19 @@ const AddDoctor = () => {
                 className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                 required
               />
-            </motion.div>
+            </Motion.div>
 
             {/* Address */}
-            <motion.div variants={itemVariants}>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2">
+            <Motion.div variants={itemVariants}>
+              <label
+                htmlFor="doctor-address1"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2"
+              >
                 <FiMapPin className="text-primary" />
                 Address
               </label>
               <input
+                id="doctor-address1"
                 value={address1}
                 onChange={(e) => setAddress1(e.target.value)}
                 type="text"
@@ -351,43 +380,46 @@ const AddDoctor = () => {
                 required
               />
               <input
+                aria-label="Address line 2"
                 value={address2}
                 onChange={(e) => setAddress2(e.target.value)}
                 type="text"
                 placeholder="Address line 2"
                 className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
               />
-            </motion.div>
+            </Motion.div>
           </div>
         </div>
 
         {/* About Doctor */}
-        <motion.div variants={itemVariants} className="mt-6">
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2">
+        <Motion.div variants={itemVariants} className="mt-6">
+          <label
+            htmlFor="doctor-about"
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-2"
+          >
             <FiEdit2 className="text-primary" />
             About Doctor
           </label>
           <textarea
+            required
+            id="doctor-about"
             value={about}
             onChange={(e) => setAbout(e.target.value)}
             rows={4}
             placeholder="Write about the doctor's qualifications, expertise, etc."
             className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
           />
-        </motion.div>
+        </Motion.div>
 
         {/* Submit Button */}
-        <motion.div
-          variants={itemVariants}
-          className="mt-8 flex justify-center"
-        >
-          <motion.button
+        <Motion.div variants={itemVariants} className="mt-8 flex justify-center">
+          <Motion.button
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             type="submit"
             disabled={isSubmitting}
             className={`px-8 py-3 rounded-full font-medium text-white bg-primary hover:bg-primary-dark transition-all flex items-center gap-2 ${
-              isSubmitting ? "opacity-80" : ""
+              isSubmitting ? 'opacity-80' : ''
             }`}
           >
             {isSubmitting ? (
@@ -420,11 +452,11 @@ const AddDoctor = () => {
                 Add Doctor
               </>
             )}
-          </motion.button>
-        </motion.div>
-      </motion.form>
-    </motion.div>
-  );
-};
+          </Motion.button>
+        </Motion.div>
+      </Motion.form>
+    </Motion.div>
+  )
+}
 
-export default AddDoctor;
+export default AddDoctor
